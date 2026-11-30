@@ -44,7 +44,7 @@ jobs:
             await page.goto('http://localhost:3000/');
             await page.getByRole('heading', { name: 'Your Voice. Your City. Your Power.' }).waitFor();
             await page.getByRole('status').filter({ hasText: 'Backend key not set' }).waitFor();
-            await page.getByRole('link', { name: 'Browse Issues', exact: true }).click();
+            await page.getByRole('link', { name: 'Browse Issues', exact: true }).first().click();
             await page.waitForURL('**/issues');
             await page.reload();
             await page.getByRole('status').filter({ hasText: 'Backend key not set' }).waitFor();
