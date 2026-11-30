@@ -27,8 +27,8 @@ React 18 · TypeScript · Vite · Tailwind CSS · shadcn/ui · Supabase (Postgre
 ## Local development
 
 ```sh
-git clone https://github.com/frhn9204-creator/public-pulse-board.git
-cd public-pulse-board
+git clone https://github.com/frhn9204-creator/voice-up.git
+cd voice-up
 npm i
 npm run dev
 ```
@@ -43,3 +43,21 @@ npm run dev
 ---
 
 Built by [frhn9204-creator](https://github.com/frhn9204-creator), a Class 11 student from Patna, India.
+
+## Run for evaluation (no keys required)
+
+Install Docker with Compose, clone this repository, and run:
+
+```sh
+docker compose up --build -d
+```
+
+Open http://localhost:3000. The container serves the VoiceUp application, not the default Nginx page. Client-side routes fall back to index.html. Stop with `docker compose down`. No .env file is required. The Docker build deliberately excludes all .env files.
+
+Without backend settings the main screen, navigation and browser voice UI load. A visible “Backend key not set” notice explains that accounts, live database reports, votes and comments need configuration. Browser speech recognition may need internet, microphone permission and a supported browser. It does not need an application API key.
+
+For optional local backend access, copy .env.example to .env and replace its placeholders with your Supabase project's public URL and publishable/anon key. Run the migrations under supabase in your own project. Never put service-role or other secret keys in VITE_ variables. For a configured container build, explicitly pass public build-time variables through the Docker build configuration; the default evaluation image stays key-free.
+
+## Hackathon provenance
+
+This repository was copied from public-pulse-board, preserving its existing history. Source line count is not evidence that code was written during a particular hackathon. Eligibility for the requirement of about 300 or more original lines written during the event must be supported by the event dates and genuine commits made during those dates. This copy and its deployment setup do not certify that requirement.
