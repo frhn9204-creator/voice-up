@@ -7,10 +7,10 @@ permissions:
   contents: read
 jobs:
   smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Remove optional environment files
         run: rm -f .env .env.local .env.production .env.production.local
       - name: Build and start the app
@@ -21,7 +21,7 @@ jobs:
           grep -q 'id="root"' /tmp/home.html
           curl --fail http://localhost:3000/issues -o /tmp/issues.html
           cmp /tmp/home.html /tmp/issues.html
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Install browser test tools
