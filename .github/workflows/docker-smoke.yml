@@ -1,0 +1,61 @@
+name: Key-free Docker smoke test
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove optional environment files
+        run: rm -f .env .env.local .env.production .env.production.local
+      - name: Build and start the app
+        run: docker compose up --build -d --wait
+      - name: Check app entry and client-side route
+        run: |
+          curl --fail --retry 10 --retry-delay 2 http://localhost:3000/ -o /tmp/home.html
+          grep -q 'id="root"' /tmp/home.html
+          curl --fail http://localhost:3000/issues -o /tmp/issues.html
+          cmp /tmp/home.html /tmp/issues.html
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser test tools
+        run: |
+          mkdir -p /tmp/browser-smoke
+          cd /tmp/browser-smoke
+          npm init -y
+          npm install playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Verify rendered main screen without keys
+        working-directory: /tmp/browser-smoke
+        run: |
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({ headless: true });
+          try {
+            const page = await browser.newPage();
+            const errors = [];
+            page.on('pageerror', error => errors.push(error.message));
+            await page.goto('http://localhost:3000/');
+            await page.getByRole('heading', { name: 'Your Voice. Your City. Your Power.' }).waitFor();
+            await page.getByRole('status').filter({ hasText: 'Backend key not set' }).waitFor();
+            await page.getByRole('link', { name: 'Browse Issues', exact: true }).click();
+            await page.waitForURL('**/issues');
+            await page.reload();
+            await page.getByRole('status').filter({ hasText: 'Backend key not set' }).waitFor();
+            if (errors.length) throw new Error(errors.join('\n'));
+          } finally {
+            await browser.close();
+          }
+          JS
+      - name: Container logs
+        if: always()
+        run: docker compose logs
+      - name: Stop containers
+        if: always()
+        run: docker compose down
