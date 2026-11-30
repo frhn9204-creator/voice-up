@@ -1,3 +1,4 @@
+import { isBackendConfigured } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -23,6 +24,11 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        {!isBackendConfigured && (
+          <div role="status" className="bg-amber-100 text-amber-950 px-4 py-3 text-center text-sm">
+            Backend key not set. You can explore VoiceUp; accounts, live reports, votes and comments need Supabase configuration.
+          </div>
+        )}
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/issues" element={<Issues />} />
